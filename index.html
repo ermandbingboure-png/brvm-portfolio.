@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10243a">
+<meta name="description" content="Gestion personnelle de portefeuille BRVM">
+<link rel="manifest" href="manifest.webmanifest">
+<title>BRVM Portfolio Manager</title>
+<style>
+:root{--navy:#10243a;--navy2:#193954;--gold:#e2b64b;--bg:#f3f5f8;--card:#fff;--ink:#172638;--muted:#68788a;--green:#16845b;--red:#c34747;--line:#e4e9ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif;padding-bottom:82px}
+header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:22px 17px 24px;border-radius:0 0 22px 22px}
+.brand{font-size:12px;letter-spacing:1.6px;color:#e8c66f;font-weight:800}.headrow{display:flex;justify-content:space-between;align-items:center;gap:12px}.headrow h1{font-size:21px;margin:8px 0 4px}.sub{color:#c6d2de;font-size:12px}
+main{max-width:760px;margin:auto;padding:15px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 3px calc(8px + env(safe-area-inset-bottom));z-index:5}
+nav button{border:0;background:none;color:var(--muted);font-size:10px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px;min-width:55px}nav button b{font-size:19px;font-weight:500}nav button.active{color:var(--navy);font-weight:800}
+.page{display:none}.page.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:11px;box-shadow:0 2px 8px #17263808}
+.metric-label{font-size:11px;color:var(--muted);margin-bottom:7px}.metric{font-size:21px;font-weight:800;letter-spacing:-.5px}.metric.small{font-size:17px}.positive{color:var(--green)}.negative{color:var(--red)}
+h2{font-size:17px;margin:8px 0 12px}h3{font-size:14px;margin:0 0 10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.muted{color:var(--muted);font-size:12px}
+button,.btn{cursor:pointer;border:0;border-radius:10px;padding:11px 13px;font-weight:700;background:var(--navy);color:white;font-size:13px}
+button.secondary,.btn.secondary{background:#edf1f5;color:var(--navy)}button.gold{background:var(--gold);color:#1d2b38}
+input,select{width:100%;padding:12px;border:1px solid #d8e0e8;border-radius:10px;background:#fff;color:var(--ink);font:inherit;margin:5px 0 12px}
+label{font-size:12px;color:var(--muted);font-weight:700}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.full{grid-column:1/-1}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:10px 6px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-weight:700}
+.scroll{overflow:auto}.empty{text-align:center;color:var(--muted);padding:24px 10px;font-size:13px}
+.pill{font-size:10px;border-radius:20px;padding:4px 8px;background:#edf1f5;color:var(--navy);font-weight:700}
+.bar{height:8px;background:#edf1f5;border-radius:8px;overflow:hidden;margin:8px 0}.bar span{display:block;height:100%;background:var(--gold)}
+.notice{font-size:12px;background:#fff8e6;border:1px solid #f1dfaa;padding:11px;border-radius:11px;color:#6b531c;line-height:1.5}
+.smallbtn{padding:7px 9px;font-size:11px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+ <div class="headrow"><div><div class="brand">BSE • OUTIL PERSONNEL</div><h1>BRVM Portfolio Manager</h1><div class="sub">Suivi et analyse de tes investissements</div></div><span class="pill">VERSION 0.1</span></div>
+</header>
+<main>
+<section id="dashboard" class="page active">
+ <div class="row"><h2>Vue d'ensemble</h2><span class="muted" id="lastUpdate">Données locales</span></div>
+ <div class="grid">
+  <div class="card"><div class="metric-label">Valeur du portefeuille</div><div class="metric" id="totalValue">0 FCFA</div></div>
+  <div class="card"><div class="metric-label">Capital investi net</div><div class="metric" id="invested">0 FCFA</div></div>
+  <div class="card"><div class="metric-label">Plus-value latente</div><div class="metric small" id="unrealized">0 FCFA</div><div class="muted" id="unrealizedPct">0,00 %</div></div>
+  <div class="card"><div class="metric-label">Liquidités estimées</div><div class="metric small" id="cash">0 FCFA</div></div>
+ </div>
+ <div class="card"><h3>Performance globale du portefeuille</h3><div class="row"><span class="muted">Gains/pertes réalisés + latents + dividendes</span><b id="globalPerf">0 FCFA</b></div><div class="muted" style="margin-top:7px">Cette première version présente une performance simplifiée. Le TRI et la performance pondérée dans le temps seront ajoutés dans une prochaine version.</div></div>
+ <div class="card"><div class="row"><h3>Répartition des positions</h3><span class="muted" id="lineCount">0 ligne</span></div><div id="allocation"><div class="empty">Aucune position enregistrée.</div></div></div>
+ <div class="notice">Important : les cours sont renseignés manuellement dans cette version. La valeur du portefeuille dépend de la date et de l'exactitude des derniers cours saisis.</div>
+</section>
+
+<section id="portfolio" class="page">
+ <div class="row"><h2>Mon portefeuille</h2><button class="smallbtn" onclick="showPage('courses')">Actualiser les cours</button></div>
+ <div class="card"><div class="muted">Positions calculées à partir des opérations enregistrées.</div><div class="scroll" id="positions"></div></div>
+ <div class="card"><h3>Ajouter / modifier un cours</h3><form id="courseForm"><div class="formgrid"><div><label>Symbole / société</label><input id="courseSymbol" placeholder="SONAT" required></div><div><label>Cours actuel (FCFA)</label><input id="coursePrice" type="number" min="0" step="1" required></div><div class="full"><label>Date du cours</label><input id="courseDate" type="date" required></div></div><button>Enregistrer le cours</button></form></div>
+</section>
+
+<section id="operations" class="page">
+ <h2>Journal des opérations</h2>
+ <div class="card"><form id="opForm">
+  <div class="formgrid">
+   <div><label>Type d'opération</label><select id="opType"><option value="ACHAT">Achat</option><option value="VENTE">Vente</option><option value="DIVIDENDE">Dividende reçu</option><option value="DEPOT">Dépôt de liquidités</option><option value="RETRAIT">Retrait de liquidités</option></select></div>
+   <div><label>Date</label><input id="opDate" type="date" required></div>
+   <div><label>Symbole / société</label><input id="opSymbol" placeholder="Ex. SONAT"></div>
+   <div><label>Quantité</label><input id="opQty" type="number" min="0" step="0.0001" placeholder="0"></div>
+   <div><label>Prix unitaire (FCFA)</label><input id="opPrice" type="number" min="0" step="0.01" placeholder="0"></div>
+   <div><label>Frais (FCFA)</label><input id="opFees" type="number" min="0" step="0.01" value="0"></div>
+   <div class="full"><label>Commentaire (facultatif)</label><input id="opNote" placeholder="Référence ou précision"></div>
+  </div><button type="submit">Enregistrer l'opération</button>
+ </form></div>
+ <div class="card"><div class="row"><h3>Historique</h3><span class="muted" id="opCount">0 opération</span></div><div class="scroll" id="opHistory"></div></div>
+</section>
+
+<section id="dividends" class="page">
+ <h2>Suivi des dividendes</h2>
+ <div class="grid"><div class="card"><div class="metric-label">Dividendes encaissés</div><div class="metric small" id="divTotal">0 FCFA</div></div><div class="card"><div class="metric-label">Nombre de paiements</div><div class="metric small" id="divCount">0</div></div></div>
+ <div class="card"><h3>Détail par société</h3><div id="divDetails" class="empty">Aucun dividende enregistré.</div></div>
+ <div class="notice">Enregistre un dividende dans « Opérations » en choisissant le type « Dividende reçu ». Les dividendes annoncés mais non encaissés ne sont pas encore gérés.</div>
+</section>
+
+<section id="analysis" class="page">
+ <h2>Analyse du portefeuille</h2>
+ <div class="card"><h3>Indicateurs de risque</h3><div id="riskAnalysis" class="empty">Ajoute des positions pour commencer l'analyse.</div></div>
+ <div class="card"><h3>Performance par société</h3><div id="performanceByLine" class="empty">Aucune donnée disponible.</div></div>
+ <div class="notice">Les indicateurs sont calculés à partir des opérations et des derniers cours saisis. Les frais, les ventes et les apports sont pris en compte selon les règles de la version initiale.</div>
+</section>
+
+<section id="settings" class="page">
+ <h2>Données et paramètres</h2>
+ <div class="card"><h3>Importer des opérations CSV</h3><p class="muted">Format attendu : date,type,symbole,quantite,prix,frais,commentaire. Types : ACHAT, VENTE, DIVIDENDE, DEPOT, RETRAIT.</p><input id="csvFile" type="file" accept=".csv,text/csv"><button class="secondary" onclick="importCSV()">Importer le fichier CSV</button></div>
+ <div class="card"><h3>Sauvegarde complète</h3><p class="muted">Conserve une copie de toutes tes données pour les restaurer en cas de changement de téléphone.</p><div class="actions"><button onclick="exportBackup()">Exporter la sauvegarde</button><button class="secondary" onclick="document.getElementById('backupFile').click()">Restaurer</button></div><input id="backupFile" class="hidden" type="file" accept=".json,application/json" onchange="restoreBackup(event)"></div>
+ <div class="card"><h3>Exporter les opérations</h3><button class="secondary" onclick="exportCSV()">Télécharger le journal CSV</button></div>
+ <div class="card"><h3>Réinitialisation</h3><p class="muted">Supprime définitivement les données de cette application sur cet appareil.</p><button style="background:#a83232" onclick="resetAll()">Effacer toutes les données</button></div>
+ <div class="notice">Confidentialité : les données de cette version restent dans le stockage local du navigateur. Ne vide pas les données du navigateur sans avoir exporté une sauvegarde.</div>
+</section>
+</main>
+<nav>
+ <button class="active" data-page="dashboard" onclick="showPage('dashboard')"><b>⌂</b>Accueil</button>
+ <button data-page="portfolio" onclick="showPage('portfolio')"><b>▤</b>Portefeuille</button>
+ <button data-page="operations" onclick="showPage('operations')"><b>＋</b>Opérations</button>
+ <button data-page="dividends" onclick="showPage('dividends')"><b>◉</b>Dividendes</button>
+ <button data-page="analysis" onclick="showPage('analysis')"><b>▥</b>Analyse</button>
+ <button data-page="settings" onclick="showPage('settings')"><b>⚙</b>Plus</button>
+</nav>
+<script>
+const DB='brvm_portfolio_db', STORE='data';
+let state={ops:[],courses:{},updated:null};
+const money=n=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}).format(Number(n)||0)+' FCFA';
+const num=n=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2}).format(Number(n)||0);
+const today=()=>new Date().toISOString().slice(0,10);
+function openDB(){return new Promise((resolve,reject)=>{let r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+async function load(){try{let db=await openDB();let v=await new Promise((res,rej)=>{let t=db.transaction(STORE,'readonly').objectStore(STORE).get('main');t.onsuccess=()=>res(t.result);t.onerror=()=>rej(t.error)});if(v)state=v;db.close()}catch(e){console.error(e)}}
+async function save(){state.updated=new Date().toISOString();let db=await openDB();await new Promise((res,rej)=>{let t=db.transaction(STORE,'readwrite');t.objectStore(STORE).put(state,'main');t.oncomplete=res;t.onerror=()=>rej(t.error)});db.close();render()}
+function showPage(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));render()}
+function calc(){
+ let holdings={},cash=0,realized=0,divs=0,deposits=0,withdrawals=0;
+ const ops=[...state.ops].sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id);
+ for(const o of ops){
+  let q=Number(o.qty)||0,p=Number(o.price)||0,f=Number(o.fees)||0,s=o.symbol||'';
+  if(o.type==='DEPOT'){cash+=p-f;deposits+=p-f}
+  if(o.type==='RETRAIT'){cash-=p+f;withdrawals+=p+f}
+  if(o.type==='ACHAT'){let h=holdings[s]||(holdings[s]={qty:0,cost:0,realized:0});let total=q*p+f;h.qty+=q;h.cost+=total;cash-=total}
+  if(o.type==='VENTE'){let h=holdings[s]||(holdings[s]={qty:0,cost:0,realized:0});if(q>h.qty+1e-8)continue;let avg=h.qty?h.cost/h.qty:0;let gain=q*p-f-q*avg;h.qty-=q;h.cost-=q*avg;h.realized+=gain;realized+=gain;cash+=q*p-f}
+  if(o.type==='DIVIDENDE'){divs+=p;cash+=p-f}
+ }
+ let rows=Object.entries(holdings).filter(([s,h])=>h.qty>0.0000001).map(([s,h])=>{let c=state.courses[s]||{};let price=Number(c.price)||0;return {s,...h,avg:h.qty?h.cost/h.qty:0,price,value:h.qty*price,unreal:h.qty*price-h.cost,date:c.date||''}});
+ let value=rows.reduce((a,h)=>a+h.value,0),cost=rows.reduce((a,h)=>a+h.cost,0),unreal=value-cost;
+ return {rows,value,cost,unreal,cash,realized,divs,deposits,withdrawals,global:realized+unreal+divs};
+}
+function render(){
+ let c=calc();document.getElementById('totalValue').textContent=money(c.value);document.getElementById('invested').textContent=money(c.cost);document.getElementById('unrealized').textContent=money(c.unreal);document.getElementById('unrealized').className='metric small '+(c.unreal>=0?'positive':'negative');document.getElementById('unrealizedPct').textContent=(c.cost?num(c.unreal/c.cost*100):'0,00')+' %';document.getElementById('cash').textContent=money(c.cash);document.getElementById('globalPerf').textContent=money(c.global);document.getElementById('globalPerf').className=c.global>=0?'positive':'negative';document.getElementById('lineCount').textContent=c.rows.length+' ligne(s)';document.getElementById('lastUpdate').textContent=state.updated?'MAJ '+new Date(state.updated).toLocaleDateString('fr-FR'):'Données locales';
+ let pos=document.getElementById('positions');pos.innerHTML=c.rows.length?'<table><thead><tr><th>Titre</th><th>Qté</th><th>PRU</th><th>Cours</th><th>Valeur</th><th>+/- latent</th></tr></thead><tbody>'+c.rows.map(h=>`<tr><td><b>${esc(h.s)}</b><br><small>${h.date?'Cours '+h.date:'Cours non daté'}</small></td><td>${num(h.qty)}</td><td>${num(h.avg)}</td><td>${num(h.price)}</td><td>${money(h.value)}</td><td class="${h.unreal>=0?'positive':'negative'}">${money(h.unreal)}</td></tr>`).join('')+'</tbody></table>':'<div class="empty">Aucune position. Enregistre un achat pour commencer.</div>';
+ document.getElementById('allocation').innerHTML=c.rows.length?c.rows.map(h=>`<div class="row"><b>${esc(h.s)}</b><span>${c.value?num(h.value/c.value*100):'0'} %</span></div><div class="bar"><span style="width:${c.value?Math.max(0,Math.min(100,h.value/c.value*100)):0}%"></span></div>`).join(''):'<div class="empty">Aucune position enregistrée.</div>';
+ let hist=[...state.ops].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);document.getElementById('opCount').textContent=hist.length+' opération(s)';document.getElementById('opHistory').innerHTML=hist.length?'<table><thead><tr><th>Date</th><th>Type</th><th>Titre</th><th>Qté</th><th>Montant</th><th></th></tr></thead><tbody>'+hist.map(o=>`<tr><td>${o.date}</td><td>${o.type}</td><td>${esc(o.symbol||'—')}</td><td>${num(o.qty)}</td><td>${money((Number(o.qty)||0)*(Number(o.price)||0))}</td><td><button class="smallbtn" onclick="deleteOp(${o.id})">×</button></td></tr>`).join('')+'</tbody></table>':'<div class="empty">Aucune opération enregistrée.</div>';
+ document.getElementById('divTotal').textContent=money(c.divs);let dv=state.ops.filter(o=>o.type==='DIVIDENDE');document.getElementById('divCount').textContent=dv.length;let by={};dv.forEach(o=>by[o.symbol||'Non précisé']=(by[o.symbol||'Non précisé']||0)+Number(o.price||0));document.getElementById('divDetails').innerHTML=dv.length?Object.entries(by).map(([s,v])=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${esc(s)}</b><b>${money(v)}</b></div>`).join(''):'Aucun dividende enregistré.';
+ let max=c.rows.reduce((m,h)=>Math.max(m,h.value),0),risk=c.rows.map(h=>({s:h.s,w:c.value?h.value/c.value*100:0}));document.getElementById('riskAnalysis').innerHTML=c.rows.length?`<p>Nombre de lignes : <b>${c.rows.length}</b></p><p>Poids de la première position : <b>${num(Math.max(...risk.map(x=>x.w)))} %</b></p><p>Concentration des trois premières positions : <b>${num(risk.sort((a,b)=>b.w-a.w).slice(0,3).reduce((a,x)=>a+x.w,0))} %</b></p><p>Liquidités : <b>${money(c.cash)}</b></p>`:'Ajoute des positions pour commencer l’analyse.';
+ document.getElementById('performanceByLine').innerHTML=c.rows.length?'<table><thead><tr><th>Titre</th><th>Valeur</th><th>Gain latent</th><th>Performance</th></tr></thead><tbody>'+c.rows.map(h=>`<tr><td>${esc(h.s)}</td><td>${money(h.value)}</td><td class="${h.unreal>=0?'positive':'negative'}">${money(h.unreal)}</td><td>${h.cost?num(h.unreal/h.cost*100):'—'} %</td></tr>`).join('')+'</tbody></table>':'Aucune donnée disponible.';
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.getElementById('opDate').value=today();document.getElementById('courseDate').value=today();
+document.getElementById('opType').addEventListener('change',()=>{let t=document.getElementById('opType').value;let needs=['ACHAT','VENTE','DIVIDENDE'].includes(t);document.getElementById('opSymbol').required=needs;document.getElementById('opQty').required=['ACHAT','VENTE'].includes(t);document.getElementById('opPrice').placeholder=['DEPOT','RETRAIT','DIVIDENDE'].includes(t)?'Montant total':'Prix unitaire'});
+document.getElementById('opForm').addEventListener('submit',async e=>{e.preventDefault();let type=opType.value,symbol=opSymbol.value.trim().toUpperCase(),qty=Number(opQty.value)||0,price=Number(opPrice.value)||0,fees=Number(opFees.value)||0;if(['ACHAT','VENTE'].includes(type)&&(!symbol||qty<=0||price<=0)){alert('Renseigne le titre, la quantité et le prix.');return}if(['DEPOT','RETRAIT','DIVIDENDE'].includes(type)&&price<=0){alert('Renseigne le montant.');return}if(type==='VENTE'){let h=calc().rows.find(x=>x.s===symbol);if(!h||qty>h.qty){alert('Vente impossible : quantité supérieure à la position disponible.');return}}state.ops.push({id:Date.now(),date:opDate.value,type,symbol,qty,price,fees,note:opNote.value});await save();e.target.reset();opDate.value=today();opFees.value=0;});
+document.getElementById('courseForm').addEventListener('submit',async e=>{e.preventDefault();let s=courseSymbol.value.trim().toUpperCase();state.courses[s]={price:Number(coursePrice.value),date:courseDate.value};await save();e.target.reset();courseDate.value=today();alert('Cours enregistré.');});
+async function deleteOp(id){if(confirm('Supprimer cette opération ?')){state.ops=state.ops.filter(o=>o.id!==id);await save()}}
+function download(name,content,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
+function exportBackup(){download('sauvegarde-brvm.json',JSON.stringify(state,null,2),'application/json')}
+function exportCSV(){let rows=[['date','type','symbole','quantite','prix','frais','commentaire'],...state.ops.map(o=>[o.date,o.type,o.symbol,o.qty,o.price,o.fees,o.note||''])];download('operations-brvm.csv',rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv;charset=utf-8')}
+async function restoreBackup(e){let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!Array.isArray(d.ops)||!d.courses)throw Error();if(!confirm('Remplacer les données actuelles par cette sauvegarde ?'))return;state=d;await save();alert('Sauvegarde restaurée.')}catch(err){alert('Fichier de sauvegarde invalide.')}e.target.value=''}
+async function importCSV(){let f=document.getElementById('csvFile').files[0];if(!f){alert('Choisis un fichier CSV.');return}let txt=await f.text(),lines=txt.replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim());if(lines.length<2){alert('Fichier vide ou sans opérations.');return}let delim=lines[0].includes(';')?';':',';let parse=line=>{let out=[],v='',q=false;for(let i=0;i<line.length;i++){let c=line[i];if(c==='"'&&line[i+1]==='"'){v+='"';i++}else if(c==='"')q=!q;else if(c===delim&&!q){out.push(v);v=''}else v+=c}out.push(v);return out};let headers=parse(lines[0]).map(x=>x.trim().toLowerCase());let idx=k=>headers.indexOf(k);let added=0;for(let line of lines.slice(1)){let a=parse(line),get=k=>idx(k)>=0?a[idx(k)]?.trim():'';let type=get('type').toUpperCase(),date=get('date'),symbol=get('symbole')||get('symbol');if(!['ACHAT','VENTE','DIVIDENDE','DEPOT','RETRAIT'].includes(type)||!date)continue;let n=s=>Number(String(s||'0').replace(/\s/g,'').replace(',','.'))||0;state.ops.push({id:Date.now()+added,date,type,symbol:symbol.toUpperCase(),qty:n(get('quantite')||get('qty')),price:n(get('prix')||get('price')||get('montant')),fees:n(get('frais')||get('fees')),note:get('commentaire')||get('note')});added++}await save();alert(added+' opération(s) importée(s). Vérifie les données avant toute analyse.')}
+async function resetAll(){if(confirm('Attention : supprimer toutes les opérations et tous les cours ? Exporte une sauvegarde avant de continuer.')){state={ops:[],courses:{},updated:null};await save()}}
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+load().then(render);
+</script>
+</body></html>
