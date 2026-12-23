@@ -1,0 +1,2 @@
+Version de test BRVM Portfolio Manager 0.2
+Dossier de test : ne pas utiliser pour les données réelles.
