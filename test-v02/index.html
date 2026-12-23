@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#10243a">
 <meta name="description" content="Gestion personnelle de portefeuille BRVM">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
 <title>BRVM Portfolio Manager</title>
 <style>
 :root{--navy:#10243a;--navy2:#193954;--gold:#e2b64b;--bg:#f3f5f8;--card:#fff;--ink:#172638;--muted:#68788a;--green:#16845b;--red:#c34747;--line:#e4e9ef}
@@ -37,7 +38,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
 </head>
 <body>
 <header>
- <div class="headrow"><div><div class="brand">BSE • OUTIL PERSONNEL</div><h1>BRVM Portfolio Manager</h1><div class="sub">Suivi et analyse de tes investissements</div></div><span class="pill">VERSION 0.2</span></div>
+ <div class="headrow"><div><div class="brand">BSE • OUTIL PERSONNEL</div><h1>BRVM Portfolio Manager</h1><div class="sub">Suivi et analyse de tes investissements</div></div><span class="pill">VERSION 0.2 BIS</span></div>
 </header>
 <main>
 <section id="dashboard" class="page active">
@@ -125,7 +126,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
-const DB='brvm_portfolio_db', STORE='data';
+const DB='brvm_portfolio_db_v02bis', STORE='data';
 let state={ops:[],courses:{},corporateActions:[],updated:null}, previewRows=[];
 const money=n=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}).format(Number(n)||0)+' FCFA';
 const num=n=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:4}).format(Number(n)||0);
